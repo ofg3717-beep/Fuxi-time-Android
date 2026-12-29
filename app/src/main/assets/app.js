@@ -61,7 +61,7 @@ function tick(force=false){
   notify(names[i]+'时间到');update(i);wake()
  }
  if(dialog.open&&!force)return
- let d=new Date(),a=elapsed(t),n=limit(m),q=n?Math.abs(n-a):a,
+ let d=Weather.clockDate(),a=elapsed(t),n=limit(m),q=n?Math.abs(n-a):a,
  arr=parts(n&&a<n?Math.ceil(q/1000):Math.floor(q/1000)),desc='',status='',title=names[m]
  if(!m){
   arr=[pad(s.h12?d.getHours()%12||12:d.getHours()),pad(d.getMinutes()),pad(d.getSeconds())]
@@ -198,7 +198,7 @@ dialog.addEventListener('pointerup',e=>{
   backPanel()
  }
 })
-dialog.onclose=()=>{outsideTap=null;tick();wake()}
+dialog.onclose=()=>{if(dialog.open)return;outsideTap=null;WeatherEffects.panel(false);tick();wake()}
 function add(tag,str){let el=document.createElement(tag);el.textContent=str;art.append(el);return el}
 function btn(label,fn,primary){let el=add('button',label);el.onclick=fn;if(primary)el.className='go';return el}
 function field(label,value,type='number',max=999){
@@ -297,7 +297,7 @@ function paintWatch(){
  dialView(cards,watchParts(elapsed(t)),s.face,'none',true)
  syncWatch()
 }
-fitScreen();go(m);refreshApp()
+fitScreen();go(m);refreshApp();Weather.init()
 setInterval(tick,200);setInterval(comfort,60000)
 function restoreData(raw){
  try{
@@ -413,9 +413,10 @@ function settings(){
  }
  sub('学习模式',()=>{panel('学习模式');sub('番茄钟项目',()=>projects(false));sub('考试模板',()=>projects(true));sub('学习统计',()=>stats())})
  sub('个性化',personalize)
+ Weather.networkRow()
  sub('控制盘管理',manageDock)
  sub('时钟与日期',()=>{panel('时钟与日期');options({seconds:'时钟显示秒',h12:'12 小时制',date:'显示日期',lunar:'显示农历'})})
- sub('外观与屏幕',()=>{panel('外观与屏幕');options({light:'浅色主题',awake:'屏幕常亮',drift:'防烧屏模式',night:'夜间降低亮度'})})
+ sub('外观与屏幕',()=>{panel('外观与屏幕');options({light:'浅色主题',awake:'屏幕常亮',drift:'防烧屏模式',night:'夜间降低亮度',auto:'5 秒后隐藏控制栏'})})
  if(M){
   const row=add('div','');row.className='row'
   row.append(sub('白噪音',()=>{panel('白噪音');btn('选择本地白噪音',()=>M.audio());add('p','选中后循环播放。回到更多，轻点播放键可暂停或继续。')}))
@@ -427,14 +428,6 @@ function settings(){
    add('p','明文备份，请保存在个人设备上。同名模板保留本机版本。')
   })
  }
- options({auto:'5 秒后隐藏控制栏'})
- sub('检查更新',()=>{
-  panel('检查更新')
-  add('p','当前版本 0.9')
-  add('p','在 GitHub 发布页核对最新版本号。需要更新时，在 Assets 中选择 APK 下载。')
-  btn('查看最新版本',()=>M?M.latest():window.open('https://github.com/ofg3717-beep/Fuxi-time-Android/releases/latest','_blank','noopener'),1)
-  btn('暂不更新',backPanel)
- })
  bindSearch(find)
 }
 function bindSearch(input){
@@ -445,11 +438,11 @@ function bindSearch(input){
   个性化:Object.entries(sections).map(([key,title])=>[title,Object.values(styles[key]).join('、')]),
   控制盘管理:[['控制盘管理','至少保留一个入口。长按首页底栏可拖动排序，上滑移除，下滑加回。移除正在计时的入口前会先请你确认。'+names.join('、')]],
   时钟与日期:['时钟显示秒','12 小时制','显示日期','显示农历'],
-  外观与屏幕:['浅色主题','屏幕常亮',['防烧屏模式','每分钟轻移数字，减少长时间固定显示。'],['夜间降低亮度','22:00 至次日 07:00 仅调暗应用画面，不改变系统亮度。']],
+  外观与屏幕:['浅色主题','屏幕常亮','5 秒后隐藏控制栏',['防烧屏模式','每分钟轻移数字，减少长时间固定显示。'],['夜间降低亮度','22:00 至次日 07:00 仅调暗应用画面，不改变系统亮度。']],
   白噪音:[['选择本地白噪音','选中后循环播放。回到更多，轻点播放键可暂停或继续。']],
   通知与勿扰:[['系统通知、声音与振动','允许精准闹钟'],'系统勿扰设置'],
   数据备份:['导出学习记录与模板','从另一设备合并记录与模板',['数据备份','明文备份，请保存在个人设备上。同名模板保留本机版本。']],
-  检查更新:[['检查更新','当前版本 0.9。在 GitHub 发布页核对最新版本号。需要更新时，在 Assets 中选择 APK 下载。']]
+  联网功能:[['天气设置','显示模式、真实天气、自动定位、手动选择城市、渲染帧率、自动刷新天气、天气刷新间隔'],['网络校时','自动校准时间、自动校准间隔、立即校准'],['检查更新','自动检查更新、查看最新版本']]
  }
  for(const row of original){
   const source=row.querySelector('button')||row
@@ -495,7 +488,7 @@ function bindSearch(input){
     if(group===title)return
     const target=[...art.children].find(el=>el.textContent.startsWith(title))
     if(!target)return
-    if(group==='学习模式'||group==='个性化'){target.click();return}
+    if(group==='学习模式'||group==='个性化'||group==='联网功能'){target.click();return}
     target.classList.add('found')
     target.scrollIntoView({block:'center'})
     setTimeout(()=>target.classList.remove('found'),1100)
@@ -503,3 +496,4 @@ function bindSearch(input){
   }
  }
 }
+

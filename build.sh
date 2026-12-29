@@ -6,7 +6,9 @@ B="${ANDROID_HOME:?Set ANDROID_HOME}/build-tools/35.0.0"
 A="$ANDROID_HOME/platforms/android-35/android.jar"
 D="$PWD/build"
 mkdir -p "$D" "$HOME/.android"
-if [ -n "${FUXI_KEY:-}" ]; then
+if [ "${FUXI_UNSIGNED:-0}" = 1 ]; then
+ : # Build only the aligned input for offline signing.
+elif [ -n "${FUXI_KEY:-}" ]; then
  K=$(realpath -e "$FUXI_KEY")
  P=$(realpath -e "${FUXI_PASS_FILE:?Set FUXI_PASS_FILE to a private password file}")
  case "$K" in "$PWD"/*) echo "Keep signing files outside the repository" >&2; exit 1;; esac
@@ -30,5 +32,9 @@ cd "$work"
 "$B/d8" --min-api 26 --lib "$A" --output . $(find classes -name '*.class')
 python3 -c 'import zipfile;zipfile.ZipFile("base.apk","a").write("classes.dex")'
 "$B/zipalign" -f 4 base.apk aligned.apk
-"$B/apksigner" sign --ks "$K" --ks-pass "file:$P" --out "$D/Fuxi-time-0.9.apk" aligned.apk
-"$B/apksigner" verify --verbose "$D/Fuxi-time-0.9.apk"
+if [ "${FUXI_UNSIGNED:-0}" = 1 ]; then
+ cp aligned.apk "$D/Fuxi-time-0.10-unsigned.apk"
+ exit 0
+fi
+"$B/apksigner" sign --ks "$K" --ks-pass "file:$P" --out "$D/Fuxi-time-0.10.apk" aligned.apk
+"$B/apksigner" verify --verbose "$D/Fuxi-time-0.10.apk"

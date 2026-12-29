@@ -169,6 +169,7 @@ function movePill(e){
 function endGrip(commit=false){
  if(!grip)return
  const g=grip;grip=null;clearTimeout(g.timer)
+ nav.classList.remove('tracking')
  lens.style.transition=''
  if(g.button){
   const origin=g.button.getBoundingClientRect()
@@ -215,8 +216,18 @@ function bindEditor(){
   clearTimeout(g.timer);g.sliding=true
   const pos=position(e.clientX)
   g.to=Math.round(pos)
-  lens.style.transition='transform .09s'
-  lens.style.transform='translateX('+100*pos+'%) scale(1.1,1.06)'
+  if(s.bar==='glass'){
+   // Stay within the capsule at either end. The active tab follows the
+   // finger without rescaling text, sampling extra filters or a JS frame loop.
+   nav.classList.add('tracking')
+   const edge=Math.min(1,pos*2,(s.dock.length-1-pos)*2)
+   const stretch=reduced.matches?1:1+.095*edge
+   lens.style.transition=reduced.matches?'none':'transform 68ms linear'
+   lens.style.transform='translate3d('+100*pos+'%,0,0) scale('+stretch+','+(reduced.matches?1:1.025)+')'
+  }else{
+   lens.style.transition='transform .09s'
+   lens.style.transform='translateX('+100*pos+'%) scale(1.1,1.06)'
+  }
  }
  nav.onpointerup=e=>{
   if(grip?.id!==e.pointerId)return

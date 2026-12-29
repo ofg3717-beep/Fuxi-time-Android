@@ -11,10 +11,10 @@ with sync_playwright() as pw:
         p.add_init_script("window.Mobile=new Proxy({}, {get:(_,k)=>()=>{window.lastCall=k}})")
         p.goto((Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri())
         p.locator('#more').tap()
-        p.wait_for_timeout(350)
+        p.wait_for_timeout(510)
         sound=p.locator('#sound').bounding_box()
         assert sound['width']==sound['height']==40,sound
-        for label in ['学习模式','检查更新','学习模式','检查更新']:
+        for label in ['学习模式','数据备份','学习模式','数据备份']:
             r=p.get_by_text(label,exact=False).first.bounding_box()
             x,y=round(w/2),round(r['y']+r['height']/2)
             p.locator('article button').first.tap()
@@ -34,3 +34,4 @@ with sync_playwright() as pw:
         print('PASS',w,h)
         p.close()
     b.close()
+

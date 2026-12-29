@@ -47,8 +47,12 @@ with sync_playwright() as pw:
     flight.finish()
    }
   }""")
-  p.wait_for_timeout(520)
+  # Wait for actual particle cleanup, including delayed frame delivery on CI.
+  for _ in range(40):
+   if ev("!editor.querySelector('.spark')"):break
+   p.wait_for_timeout(30)
   assert ev("!editor.querySelector('.spark')") and not errors,errors
   print('PASS',w,h)
   p.close()
  b.close()
+

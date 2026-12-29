@@ -5,7 +5,7 @@ import os
 url=(Path(__file__).resolve().parents[1]/'app/src/main/assets/index.html').as_uri()
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROME'))
-    for w,h in [(1200,800),(800,1200),(1440,960),(960,1440),(392,831),(831,392),(360,760)]:
+    for w,h in [(1200,800),(800,1200),(1440,960),(960,1440),(392,831),(831,392),(360,760),(812,330),(740,320),(640,360),(960,540)]:
         p=browser.new_page(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce')
         p.goto(url)
         ev=p.evaluate
@@ -22,6 +22,16 @@ with sync_playwright() as pw:
             const r=bounds(cards),heading=bounds($('#heading')),buttons=bounds($('#actions'))
             if(r.left<0||r.right>innerWidth+1||r.top<heading.bottom-1||r.bottom>bounds($('footer')).top||
                (mode&&r.bottom>buttons.top))throw Error([face,mode,seconds,r.top,heading.bottom,r.bottom,buttons.top])
+            if(mode===4){
+              const status=bounds($('#status')),nav=bounds($('nav'))
+              const gap=Math.max(status.left-buttons.right,buttons.left-status.right,buttons.top-status.bottom,status.top-buttons.bottom)
+              const label=$('#status')
+              if(label.textContent!=='下一题型 →'||label.scrollWidth>label.clientWidth||label.scrollHeight>label.clientHeight)
+                throw Error('clipped exam control: '+label.textContent)
+              if(gap<6||status.top<r.bottom||Math.max(status.bottom,buttons.bottom)>nav.top||
+                 document.elementFromPoint(status.x+status.width/2,status.y+status.height/2)!==$('#status'))
+                throw Error(JSON.stringify({w:innerWidth,h:innerHeight,face,status,buttons,nav,r,gap}))
+            }
             for(const plate of cards.querySelectorAll('.plate')){
              const q=bounds(plate),d=bounds(plate.querySelector('canvas,svg'))
              if(!q.width||!q.height||d.left<q.left-1||d.right>q.right+1||d.top<q.top-1||d.bottom>q.bottom+1)
@@ -61,3 +71,4 @@ with sync_playwright() as pw:
         print('PASS',w,h)
         p.close()
     browser.close()
+

@@ -1,20 +1,33 @@
-<div align="center">
-
 <img src="docs/icon.svg" alt="Fuxi time 应用图标" width="88" height="88">
 
 # Fuxi time
 
-**让学习有节奏，让专注有记录。**
+**[下载 Android 安装包 · Fuxi time 0.10](https://github.com/ofg3717-beep/Fuxi-time-Android/releases/download/v0.10/Fuxi-time-0.10.apk)**
 
-面向 Android 手机和平板的离线学习计时与时间管理工具。
+手机和平板使用同一个 APK。**0.10 可覆盖安装 0.3 至 0.9，桌面名称为 Fuxi time。** 从 0.2 迁移时两个应用并存，请先保留旧版。 在旧版导出学习记录与模板，再在新版「更多 → 数据备份」合并。
 
-![Version](https://img.shields.io/badge/version-0.9-blue)
-![Android](https://img.shields.io/badge/Android-8.0%2B-green)
-![Offline](https://img.shields.io/badge/Offline-本地运行-lightgrey)
+<details><summary>安装包校验信息</summary>
 
-[**下载 Android 安装包**](https://github.com/ofg3717-beep/Fuxi-time-Android/releases/download/v0.9/Fuxi-time-0.9.apk) · [版本发布](https://github.com/ofg3717-beep/Fuxi-time-Android/releases) · [问题反馈](https://github.com/ofg3717-beep/Fuxi-time-Android/issues)
+- 文件大小 103,649 字节
+- SHA-256 `aecef115d92b025e0e064bc55dc53d74f78f8f7ff34c671b4a4b310738034622`
 
-</div>
+</details>
+
+适用于 Android 手机和平板的学习时钟。计时、学习记录和本地音频均可离线使用。联网功能默认关闭。最低 Android 8，建议使用较新的 Android System WebView（Chromium 110 或更高版本）。
+
+## 0.10 更新
+
+- 「更多」里的「联网功能」右侧是总开关，点文字可分别设置天气、网络校时和检查更新。
+- 真实天气支持简洁或沉浸显示。选择显示模式后，手动选城市或使用近似定位。简洁模式只显示右上角图标和气温。沉浸模式会随天气和昼夜切换，支持 30 或 60 帧，学习时可减弱效果。系统开启减少动态效果时只显示天气信息。
+- 天气和校时默认各 30 分钟，可分别设置间隔或切换至手动。应用回到前台时只补一次到期的请求。离线时天气可显示上次成功获取的缓存。网络校时只调整应用内时钟显示，不更改系统、计时器和闹钟。
+- 检查更新只查询公开稳定版，支持备用查询和网络恢复后重试。新版本需手动下载安装。
+- 调整平板「更多」的打开和收起动画，处理中断和旋转后的恢复。修正横屏考试控件重叠。液态玻璃导航栏有更细的边缘高光和跟手滑动反馈，其余导航样式可继续使用。
+
+### 联网和隐私
+
+仅当开启联网功能及相应服务后才会发出请求。天气使用 [Open-Meteo](https://open-meteo.com/) 的城市搜索和天气服务。搜索时发送输入的城市名，天气查询发送所选城市的坐标或经纬度保留两位小数的近似位置。点击自动定位时才请求近似位置权限。使用手动城市无需定位权限。所选位置与最近的天气结果保存在设备上。
+
+网络校时向 time.cloudflare.com 发送 SNTP 请求。更新检查访问 [GitHub 公开发布页](https://github.com/ofg3717-beep/Fuxi-time-Android/releases/latest) 及其 API。外部服务可能受当前网络限制。学习记录、模板和本地音频不会提交给这些服务。关闭总开关后停止联网，时钟恢复系统时间。
 
 ## 界面展示
 
@@ -30,35 +43,7 @@
 
 以上为 0.9 版本实际界面在浏览器模拟手机和平板尺寸时的截图，不含个人学习数据。
 
-## 核心功能
-
-| 功能 | 简介 |
-| --- | --- |
-| 时钟 | 全屏时间显示、日期与农历、多款表盘 |
-| 倒计时 | 自定义时长与超时选项 |
-| 番茄钟 | 学习项目、专注与休息、实际时长记录 |
-| 秒表 | 百分秒计时与分段记录 |
-| 考试模式 | 自定义考试模板、题型切换与时间提醒 |
-| 学习统计 | 日、周、月、年学习记录 |
-| 个性化 | 8 款表盘、5 款导航栏、4 种数字动画 |
-| 数据备份 | JSON 导出与跨设备手动合并 |
-
-## 下载与安装
-
-**[下载 Android 安装包 · Fuxi time 0.9](https://github.com/ofg3717-beep/Fuxi-time-Android/releases/download/v0.9/Fuxi-time-0.9.apk)**
-
-手机和平板使用同一个 APK。**0.9 可覆盖安装 0.3 至 0.8，桌面名称为 Fuxi time。** 从 0.2 迁移时两个应用并存，请先保留旧版。 在旧版导出学习记录与模板，再在新版「更多 → 数据备份」合并。
-
-<details><summary>安装包校验信息</summary>
-
-- 文件大小 53,932 字节
-- SHA-256 `b36a408457d32d1e0fc584140365836068967c9f3ad634c3c115d01da71236c0`
-
-</details>
-
-Android 手机和平板的离线学习时钟。0.9 为个人测试版本，使用 Java 与应用内置的 HTML、CSS、JavaScript，无网络权限，无第三方统计服务。建议使用已更新的 Android System WebView（Chromium 110 或更新版本）。最低 Android 8。
-
-## 使用指南
+## 使用
 
 - 所有表盘统一时间分隔符。更多支持按标题、说明和不连续关键词搜索。长按底栏时各导航样式独立显示，快速上抛可撞边回弹，松手后自动吸附。
 
@@ -78,16 +63,12 @@ Android 手机和平板的离线学习时钟。0.9 为个人测试版本，使�
 
 ## 数据与限制
 
-应用按时间戳恢复进度。手动更改系统时间会影响结果。强制停止、重启、厂商省电或拒绝精确闹钟可能导致提醒延迟或丢失，重新打开可重算。不要仅依赖测试版提醒安排重要考试。未在小米 14、平板 6S Pro 真机验证。使用 Android 常规计时通知，未接入小米专属通知接口。
+应用按时间戳恢复进度。手动更改系统时间会影响结果。强制停止、重启、厂商省电或拒绝精确闹钟可能导致提醒延迟或丢失，重新打开可重算。重要考试请另设提醒。未在小米 14、平板 6S Pro 真机验证。使用 Android 常规计时通知，未接入小米专属通知接口。
 
 切换设备前在设置中导出 JSON，再在另一设备选择合并。合并项目、考试模板与记录，不同步进行中的任务。请仅导入自己导出的文件。同名模板保留本机版本，同名且结束时间相同的记录跳过。备份为明文，勿提交到代码仓库。卸载前请先备份。
 
 ## 本地构建
 
-Linux、Bash、JDK 21、Python 3、Android SDK Platform 35 和 Build Tools 35.0.0。将 ANDROID_HOME 指向 SDK 后在项目根目录运行 ./build.sh。输出 build/Fuxi-time-0.9.apk。默认在本机用户目录创建独立的测试密钥和随机口令文件。发布构建需在仓库外保管签名材料，使用 FUXI_KEY 和 FUXI_PASS_FILE 指定密钥与口令文件路径。自行构建的 APK 与其他设备签名不同，无法互相覆盖安装。
+Linux、Bash、JDK 21、Python 3、Android SDK Platform 35 和 Build Tools 35.0.0。将 ANDROID_HOME 指向 SDK 后在项目根目录运行 ./build.sh。输出 build/Fuxi-time-0.10.apk。默认在本机用户目录创建独立的测试密钥和随机口令文件。发布构建需在仓库外保管签名材料，使用 FUXI_KEY 和 FUXI_PASS_FILE 指定密钥与口令文件路径。自行构建的 APK 与其他设备签名不同，无法互相覆盖安装。
 
 请勿上传签名文件、口令、个人备份或学习记录。项目尚未指定开源许可证。
-
-## 反馈与建议
-
-欢迎通过 [Issues](https://github.com/ofg3717-beep/Fuxi-time-Android/issues) 提交问题或功能建议。反馈时建议注明应用版本、设备型号、Android 版本及复现步骤，请勿附带私人学习记录或备份文件。

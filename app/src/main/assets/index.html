@@ -19,8 +19,19 @@ main{height:100vh;flex-direction:column;position:relative;transition:opacity .25
 :is(#cards,.ghost-cards).dot .tile{background:none}:is(#cards,.ghost-cards).dot .tile:after{display:none}
 
 :is(#cards,.ghost-cards).watch .tile:last-child{color:var(--sub)}
-:is(#status,.ghost-status){position:absolute;top:62%;text-align:center;max-width:96%;font-size:14px}
-:is(#actions,.ghost-actions){gap:18px;position:absolute;top:73%;transform:translateY(-50%)}
+.timer-controls{position:absolute;top:72%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;max-width:96%}
+.timer-controls :is(#status,.ghost-status){text-align:center;min-height:40px;font-size:14px;white-space:nowrap;padding:0 10px;color:var(--fg)}
+.timer-controls :is(#status,.ghost-status):empty{display:none}
+@media(min-aspect-ratio:3/4),(max-height:650px){
+ .timer-controls{flex-direction:row-reverse;top:76%;gap:clamp(12px,3vw,26px)}
+ .timer-controls :is(#status,.ghost-status){border:1px solid rgba(var(--rgb),.19);border-radius:22px;background:rgba(var(--rgb),.06);padding:0 15px}
+}
+@media(max-height:520px){
+ .timer-controls{top:75%}
+ .timer-controls :is(#status,.ghost-status){min-height:36px;font-size:13px}
+}
+@media(max-height:350px){.timer-controls{top:74%}}
+:is(#actions,.ghost-actions){gap:18px}
 :is(#actions,.ghost-actions) button{border-radius:50%;width:54px;height:54px;background:var(--line);font-size:18px;display:grid;place-items:center}
 :is(#actions,.ghost-actions) .primary,.go{background:var(--fg);color:var(--bg)}
 :is(#actions,.ghost-actions) svg{width:21px;height:21px}
@@ -37,9 +48,9 @@ dialog button:not(#close,#sound),label,.row{display:flex;width:100%;align-items:
 dialog .go{justify-content:center!important;border-radius:16px;margin-top:16px;font-weight:600}input,select{width:53%;text-align:right;min-width:0}input[type=checkbox]{width:22px;accent-color:#888}small,p{font-size:14px;color:var(--sub);line-height:1.6}h3{margin:22px 0 5px;font-size:16px}
 #toast{position:fixed;bottom:16%;width:100%;text-align:center;pointer-events:none}
 #heat{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}#heat i{aspect-ratio:1;background:currentColor;border-radius:3px}
-@media(orientation:landscape){:is(#heading,.ghost-heading){top:9%}:is(#status,.ghost-status){top:68%}:is(#actions,.ghost-actions){top:78%}footer{bottom:4%}:is(#cards,.ghost-cards){width:min(93vw,149vh)}nav{width:min(56vw,480px)}}
+@media(orientation:landscape){:is(#heading,.ghost-heading){top:9%}footer{bottom:4%}:is(#cards,.ghost-cards){width:min(93vw,149vh)}nav{width:min(56vw,480px)}}
 @media(min-width:900px){:is(#actions,.ghost-actions) button{width:48px;height:48px}nav{width:39vw}}
-@media(max-height:520px){:is(#heading,.ghost-heading){top:1%}:is(#title,.ghost-title){min-height:32px}:is(#actions,.ghost-actions){top:76%}:is(#actions,.ghost-actions) button{height:36px;width:36px;min-height:36px}:is(#status,.ghost-status){top:65%;font-size:11px}nav{padding:5px}nav button{min-height:29px;font-size:12px}footer{bottom:1%}:is(#cards,.ghost-cards){top:43%}}
+@media(max-height:520px){:is(#heading,.ghost-heading){top:1%}:is(#title,.ghost-title){min-height:32px}:is(#actions,.ghost-actions) button{height:36px;width:36px;min-height:36px}nav{padding:5px}nav button{min-height:29px;font-size:12px}footer{bottom:1%}:is(#cards,.ghost-cards){top:43%}}
 input,textarea{all:revert;box-sizing:border-box;font-size:16px;width:52%;padding:8px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:8px}textarea{width:100%}input[type=checkbox]{width:22px;height:22px}body.hide header,body.hide footer{visibility:hidden;transition:visibility .4s,opacity .4s} body{overflow:hidden}
 :is(#cards,.ghost-cards).dot{gap:min(3.5vw,6vh);width:min(94vw,170vh)}
 :is(#cards,.ghost-cards).dot.two{width:min(88vw,131vh);gap:min(5vw,7vh)}
@@ -51,7 +62,12 @@ main:not(.ghost){transition:scale .32s cubic-bezier(.2,.8,.2,1)}
 dialog{background:transparent;border:0;padding:0;overflow:visible}
 #surface{position:absolute;inset:0;pointer-events:none;background:var(--tile);border:1px solid var(--line);border-radius:28px;box-shadow:0 12px 36px #0005,inset 0 1px 1px #ffffff26}
 #panelBody{position:relative;padding:22px;max-height:86vh;overflow:auto;border-radius:28px;overscroll-behavior:none;scrollbar-width:none}
-dialog::backdrop{animation:veil .2s both}
+#sheetWindow{position:relative;width:100%;transform-origin:center;opacity:1}
+dialog::backdrop{animation:veil .24s both}
+@media(min-width:600px) and (min-height:540px){
+ dialog::backdrop{background:#060a12a6;backdrop-filter:blur(2px)}
+ dialog[open] #surface{box-shadow:0 6px 22px #0004,inset 0 1px 1px #ffffff26}
+}
 dialog.leaving{pointer-events:none}
 dialog.leaving::backdrop{animation:veil .18s reverse both}
 @keyframes veil{from{opacity:0}to{opacity:1}}
@@ -65,7 +81,6 @@ button:active{transform:scale(.94)}
  :is(#cards,.ghost-cards).dot.two{flex-direction:column;width:min(76vw,32vh);gap:2.5vh;top:44%}
  :is(#cards,.ghost-cards).dot.two .tile{width:100%;flex:none}
  main:has(.dot.two) :is(#heading,.ghost-heading){top:12%}
- main:has(.dot.two) :is(#status,.ghost-status){top:63%}
 }
 @media (orientation:landscape) { :is(#cards,.ghost-cards).dot.two{width:min(89vw,134vh)} }
 @media(prefers-reduced-motion:reduce){*,dialog::backdrop{animation:none!important;transition:none!important}}
@@ -102,8 +117,9 @@ nav.sorting button{transition:transform .17s ease-out}
 nav.sorting .lifted{transition:none;z-index:2;color:var(--fg);background:var(--tile);box-shadow:0 5px 14px #0005,inset 0 0 0 1px #8889;border-radius:28px}
 dialog input:disabled{opacity:.55}
 </style><link rel="stylesheet" href="appearance.css"><link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="weather.css"><canvas id="weatherFx" hidden aria-hidden="true"></canvas><canvas id="weatherGlass" hidden aria-hidden="true"></canvas><button id="weatherBadge" hidden aria-label="天气设置"></button>
 <header class="fade"><button id="stats">学习记录</button><button id="more" aria-label="更多设置"><i></i></button></header>
-<main><div id="heading"><button id="title"></button><div id="desc"></div></div><div id="cards"></div><button id="status"></button><div class="fade" id="actions"></div></main>
+<main><div id="heading"><button id="title"></button><div id="desc"></div></div><div id="cards"></div><div class="timer-controls"><button id="status"></button><div class="fade" id="actions"></div></div></main>
 <footer class="fade"><nav><div id="lens"></div></nav></footer>
 <section hidden id="editor" aria-label="编辑导航栏">
  <button id="done">完成</button>
@@ -114,4 +130,5 @@ dialog input:disabled{opacity:.55}
   <div id="visibleRow" class="pills"></div>
  </div>
 </section>
-<dialog><div id="surface" aria-hidden="true"></div><div id="panelBody"><button id="close">×</button><h2></h2><article></article></div></dialog><div id="toast"></div><script src="motion.js"></script><script src="appearance.js"></script><script src="editor.js"></script><script src="app.js"></script></html>
+<dialog aria-labelledby="panelTitle"><div id="sheetWindow"><div id="surface" aria-hidden="true"></div><div id="panelBody"><button id="close">×</button><h2 id="panelTitle"></h2><article></article></div></div></dialog><div id="toast"></div><script src="motion.js"></script><script src="appearance.js"></script><script src="editor.js"></script><script src="weather-water.js"></script><script src="weather-wind.js"></script><script src="weather-contact.js"></script><script src="weather-effects.js"></script><script src="weather.js"></script><script src="app.js"></script></html>
+

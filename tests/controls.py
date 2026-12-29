@@ -33,9 +33,12 @@ with sync_playwright() as pw:
     tap('text=白噪音')
     assert p.get_by_text('选择本地白噪音').is_visible()
     tap('#close')
+    tap('#networkMaster')
+    tap('text=联网功能')
     tap('text=检查更新')
     tap('text=查看最新版本')
     assert p.evaluate('lastCall')=='latest'
+    tap('#close')
     tap('#close')
     tap('#close')
     tap('#cards')
@@ -57,3 +60,4 @@ with sync_playwright() as pw:
     assert not errors,errors
     print('PASS dimensions, idle, nested sheets, audio & update bridge calls, wheel, input')
     b.close()
+

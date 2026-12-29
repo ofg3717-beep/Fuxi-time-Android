@@ -8,12 +8,13 @@ import android.net.Uri;
 import android.provider.Settings;
 public class Main extends Activity {
  WebView web;
+ Network network;
  View shade;
  boolean dimmed;
  android.media.MediaPlayer player;
  String out;
  void clearPlayer(){if(player!=null){player.release();player=null;}}
- public void onDestroy(){clearPlayer();super.onDestroy();}
+ public void onDestroy(){if(network!=null)network.close();clearPlayer();super.onDestroy();}
  public void onActivityResult(int req,int code,Intent data){
   super.onActivityResult(req,code,data);
   if(code!=RESULT_OK||data==null||data.getData()==null)return;
@@ -35,7 +36,7 @@ public class Main extends Activity {
  public void onCreate(Bundle b){
   super.onCreate(b);
   getWindow().getDecorView().setSystemUiVisibility(0);getWindow().setStatusBarColor(0xff000000);getWindow().setNavigationBarColor(0xff000000);
-  web=new WebView(this);
+  web=new WebView(this);network=new Network(this);
   android.widget.FrameLayout root=new android.widget.FrameLayout(this);
   root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
   if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
@@ -52,16 +53,35 @@ public class Main extends Activity {
   setContentView(root);
   getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("active","进行中的计时",NotificationManager.IMPORTANCE_LOW));
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowContentAccess(false);s.setAllowFileAccess(false);s.setBlockNetworkLoads(true);
-  web.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}});
+  web.setBackgroundColor(android.graphics.Color.BLACK);
+  web.setWebViewClient(new WebViewClient(){
+   private boolean firstPage=true;
+   public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}
+   @Override public void onPageFinished(WebView w,String url){
+    if(!firstPage)return;
+    firstPage=false;
+    if(!android.animation.ValueAnimator.areAnimatorsEnabled())return;
+    w.setScaleX(.89f);w.setScaleY(.89f);w.setAlpha(.28f);
+    w.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(470)
+     .setInterpolator(new android.view.animation.PathInterpolator(.24f,.32f,.18f,1f)).start();
+   }
+  });
   getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("clock","计时结束",NotificationManager.IMPORTANCE_HIGH));
   web.addJavascriptInterface(new Bridge(),"Mobile");
   web.loadUrl("file:///android_asset/index.html");
  }
- public void onResume(){super.onResume();if(web!=null) web.evaluateJavascript("window.refreshApp && refreshApp()",null);}
- public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(g.length>0&&g[0]==0)web.evaluateJavascript("refreshApp()",null);}
+ public void onResume(){super.onResume();if(web!=null) web.evaluateJavascript("if(typeof WeatherEffects!=='undefined')WeatherEffects.suspend(false);window.refreshApp && refreshApp(); window.weatherResume && window.weatherResume()",null);}
+ public void onPause(){if(web!=null)web.evaluateJavascript("window.weatherPause && window.weatherPause(); if(typeof WeatherEffects!=='undefined')WeatherEffects.suspend(true)",null);super.onPause();}
+ public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==Network.LOCATION_PERMISSION){network.permissionResult(g);return;}if(g.length>0&&g[0]==0)web.evaluateJavascript("refreshApp()",null);}
  public void onBackPressed(){web.evaluateJavascript("if(document.querySelector('dialog[open]'))backPanel();else if(editing)leaveEditor();else Mobile.home()",null);}
  void syncAudio(){web.evaluateJavascript("soundState("+(player!=null&&player.isPlaying())+")",null);}
  public class Bridge{
+  @JavascriptInterface public void setOnline(boolean enabled){network.setOnline(enabled);}
+  @JavascriptInterface public void weather(int id,double lat,double lon){network.weather(id,lat,lon);}
+  @JavascriptInterface public void cities(int id,String name){network.cities(id,name);}
+  @JavascriptInterface public void locate(int id){runOnUiThread(()->network.locate(id));}
+  @JavascriptInterface public void timeSync(int id){network.time(id);}
+  @JavascriptInterface public void checkRelease(int id){network.release(id);}
   @JavascriptInterface public void dim(boolean night){runOnUiThread(()->{
    if(dimmed==night)return;
    dimmed=night;
@@ -77,7 +97,8 @@ public class Main extends Activity {
    syncAudio();
   });}
   @JavascriptInterface public void latest(){runOnUiThread(()->{
-   try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/ofg3717-beep/Fuxi-time-Android/releases/latest")));}
+   if(!network.enabled())return;
+   try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(ReleaseLookup.PAGE)));}
    catch(ActivityNotFoundException ex){android.widget.Toast.makeText(Main.this,"未找到浏览器",0).show();}
   });}
   @JavascriptInterface public void live(int id,boolean on,String msg,long time,boolean down){
@@ -103,3 +124,4 @@ public class Main extends Activity {
   }
  }
 }
+
