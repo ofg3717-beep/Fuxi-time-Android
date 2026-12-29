@@ -1,0 +1,92 @@
+/* Face geometry is shared by the full dial and the live samples. */
+.tile{display:flex;gap:3%;min-width:0;background:transparent;overflow:visible;perspective:none;border-radius:0}
+.plate{position:relative;flex:1;overflow:hidden;perspective:850px;border-radius:2.4vw;container-type:size;min-width:0}
+.digit{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden}
+[data-face=split] .plate{border-radius:1.55vw}
+:is([data-face=classic],[data-face=split],[data-face=mechanical]) .plate{background:var(--tile)}
+:is([data-face=bare],[data-face=classic],[data-face=mechanical],[data-face=split]) .plate:after{content:'';position:absolute;inset:49.5% 0 auto;height:max(1px,1%);background:var(--bg)}
+[data-face=mechanical] .plate{background:linear-gradient(#8885,#8881 49.9%,#0002 50%,#8882),var(--tile);box-shadow:inset 0 1px 2px #fff6,inset 0 -4px 8px #0004}
+[data-face=mechanical] .plate:before{content:'';position:absolute;z-index:2;inset:43% 0;background:linear-gradient(90deg,#aaa,#444 1%,#888 2%,transparent 2%,transparent 98%,#888 98%,#444 99%,#aaa)}
+[data-face=matrix] .tile{aspect-ratio:17/9}
+[data-face=matrix] canvas{width:100%;height:auto;display:block}
+[data-face=pixel] canvas{width:96%;max-height:90%;object-fit:contain;image-rendering:pixelated}
+:is([data-face=bare],[data-face=thin],[data-face=swiss],[data-face=pixel],[data-face=matrix]) .plate{border-radius:0}
+:is(#cards,.ghost-cards):is([data-face=bare],[data-face=thin],[data-face=swiss],[data-face=pixel]){gap:3.4vw}
+:is(#cards,.ghost-cards):is([data-face=bare],[data-face=thin],[data-face=swiss],[data-face=pixel]) .tile+.tile:before{content:'';position:absolute;left:-1.7vw;top:42%;width:min(1.35vw,2.2vh);aspect-ratio:1;border-radius:50%;background:currentColor;transform:translate(-50%,-50%);box-shadow:0 min(5vw,6vh) currentColor}
+:is(#cards,.ghost-cards).two:is([data-face=bare],[data-face=thin],[data-face=swiss],[data-face=pixel]):after{display:none}
+/* Control bar, shared with the examples in personalization. */
+:is(nav,.barDemo):not([data-bar=glass]){background:transparent;box-shadow:none;border-color:transparent;backdrop-filter:none}
+nav:not([data-bar=glass]) #lens{box-shadow:none;background:none}
+:is(nav,.barDemo)[data-bar=capsule]{background:var(--tile)}
+nav[data-bar=capsule] #lens,.barDemo[data-bar=capsule] .on{background:var(--fg)}
+nav[data-bar=capsule]:not(.sorting) button.on,.barDemo[data-bar=capsule] .on{color:var(--bg)}
+nav[data-bar=capsule].sorting button.on{color:var(--fg)}
+nav[data-bar=capsule] #lens{transition:transform .32s cubic-bezier(.18,.8,.2,1)}
+nav[data-bar=icons] svg,.barDemo svg{vertical-align:middle;pointer-events:none}
+[data-bar=icons] .on svg{stroke-width:2.4}
+:is([data-bar=minimal],[data-bar=line],[data-bar=icons]) :is(#lens,.on:not(button)):after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:var(--fg);border-radius:9px;width:4px;height:4px}
+[data-bar=line] :is(#lens,.on:not(button)):after{width:55%;height:2px}
+dialog #sound{background:none;box-shadow:none;border:none}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+dialog .choices button[aria-pressed]{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:17px;background:var(--bg);padding:12px 6px;font-size:13px;color:var(--sub)}
+dialog .choices button[aria-pressed=true]{border-color:var(--fg);color:var(--fg)}
+.dialDemo{width:96%;display:flex;gap:4%;color:var(--fg)}
+.dialDemo .tile{height:auto;aspect-ratio:1.16}
+.dialDemo[data-face=matrix] .tile{aspect-ratio:17/9;align-self:center}
+.dialDemo .plate{border-radius:6px}
+.effect .dialDemo{max-width:82px}
+.choices.bar{grid-template-columns:1fr}
+.barDemo{width:96%;max-width:355px;display:flex;align-items:center;border:1px solid #8886;padding:4px;border-radius:50px;background:linear-gradient(160deg,#fff3,#7772,#fff2);box-shadow:inset 0 1px 1px #fff8}
+.barDemo span{flex:1;position:relative;line-height:32px;color:var(--sub);text-align:center;border-radius:30px;font-size:clamp(10px,3vw,13px)}
+.barDemo span.on{color:var(--fg);font-weight:bold}
+.barDemo[data-bar=glass] span.on{background:#9995;box-shadow:inset 0 1px 1px #fffc,inset 0 -1px 1px #fff5}
+.digit svg{display:block;width:92cqw;height:90cqh}
+.digit.flap{background:var(--bg)}
+:is([data-face=classic],[data-face=mechanical],[data-face=split]) .flap{background:var(--tile)}
+.dialDemo[data-face=matrix] .tile{min-height:0}
+.plate .digit canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+[data-face=pixel] .plate canvas{padding:4%}
+.watch .tile:last-child canvas{opacity:.72}
+/* Equal air around the complete text block, independent of its line count. */
+dialog article label{min-height:0;line-height:26px;padding:20px 0;column-gap:14px}
+dialog article label>div{min-width:0}
+dialog article label small{margin-top:5px;line-height:20px}
+dialog article label input[type=checkbox]{margin:0}
+dialog article label:has(input:not([type=checkbox])){padding:13px 0}
+/* Time punctuation stays in the inter-card gaps across all eight faces. */
+:is(#cards,.ghost-cards)[data-face][data-face]{
+ --space:min(5.5vw,7.8vh);--mark:calc(var(--space)*.37);gap:var(--space)
+}
+:is(#cards,.ghost-cards)[data-face][data-face] .tile+.tile:before{
+ content:'';display:block;position:absolute;left:calc(var(--space) / -2);top:50%;
+ width:var(--mark);height:38%;aspect-ratio:auto;transform:translate(-50%,-50%);box-shadow:none;
+ border-radius:0;background:radial-gradient(closest-side,currentColor 95%,transparent 100%) top center/100% var(--mark) no-repeat,
+ radial-gradient(closest-side,currentColor 95%,transparent 100%) bottom center/100% var(--mark) no-repeat
+}
+:is(#cards,.ghost-cards).watch.watch .tile:last-child:before{top:82%;height:var(--mark);border-radius:50%;background:currentColor}
+:is(#cards,.ghost-cards)[data-face][data-face=pixel] .tile+.tile:before{
+ background:linear-gradient(currentColor,currentColor) top/100% var(--mark) no-repeat,linear-gradient(currentColor,currentColor) bottom/100% var(--mark) no-repeat;border-radius:0
+}
+:is(#cards,.ghost-cards)[data-face][data-face=thin]{--mark:calc(var(--space)*.24)}
+:is(#cards,.ghost-cards)[data-face][data-face=matrix]{--mark:calc(var(--space)*.287)}
+:is(#cards,.ghost-cards).watch .tile:last-child{color:var(--fg)}
+.watch .tile:last-child canvas{opacity:1}
+:is(#cards,.ghost-cards)[data-face][data-face=matrix] .tile+.tile:before{height:53%}
+:is(#cards,.ghost-cards).watch[data-face=pixel] .tile:last-child:before{top:75%}
+:is(#cards,.ghost-cards).watch .tile:last-child .plate{scale:.91;transform-origin:center}
+
+:is(#cards,.ghost-cards).two:after{display:none}
+:is(#cards,.ghost-cards).dot.two[data-face]{flex-direction:row;width:min(92vw,131vh);top:46%}
+:is(#cards,.ghost-cards).dot.two[data-face] .tile{width:auto;flex:1}
+:is(#cards,.ghost-cards).watch[data-face=matrix] .tile:last-child:before{height:var(--mark)}
+dialog #findSetting{display:block;width:100%;height:42px;background:rgba(var(--rgb),.07);border:none;border-radius:14px;padding:0 14px;color:inherit;font:inherit;text-align:left;margin:10px 0 4px}
+dialog #hits button:not(#close,#sound){display:block;text-align:left;padding:15px 0;line-height:1.5}
+#hits small{margin-top:4px;color:var(--sub)}
+#hits mark{color:inherit;background:#54be9b50;border-radius:3px}
+article>.found{background:#54be9b24}
+/* Orthographic hinges avoid stretching large tablet digits sideways. */
+.plate{perspective:none;isolation:isolate}
+.digit.flap{transform-origin:50% 50%;will-change:transform}
+.digit.flap i{position:absolute;inset:0;background:linear-gradient(#0009,#000 50%,#0009);pointer-events:none}
+[data-face=mechanical] .digit.flap{background:linear-gradient(#8885,#8881 49.9%,#0002 50%,#8882),var(--tile)}
+.plate:after{z-index:3;pointer-events:none}

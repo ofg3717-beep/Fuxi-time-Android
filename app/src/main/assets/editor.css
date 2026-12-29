@@ -1,0 +1,41 @@
+#editor{position:absolute;inset:0;z-index:9;touch-action:none;user-select:none;backdrop-filter:blur(13px);background:rgba(0,0,0,.4);animation:reveal .23s both}
+.light #editor{background:#ffffff75}
+#editor.closing{animation:reveal .25s reverse both;pointer-events:none}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+#done{position:absolute;right:var(--pad);top:calc(5% - 21px);font-weight:600;min-width:56px}
+#shelf{width:min(95%,540px);position:absolute;bottom:clamp(12px,4%,40px);left:50%;transform:translateX(-50%);text-align:center}
+#hint{display:block;color:var(--fg);opacity:.85;font-size:13px;margin-bottom:9px;letter-spacing:.05em}
+#divider{height:1px;margin:19px 8px;background:rgba(var(--rgb),.28);transition:background .16s}
+.crossed #divider{background:#62d6bc;box-shadow:0 0 10px #62d6bc77}
+.pills{display:flex;justify-content:center;min-height:46px}
+.pills button{flex:1;max-width:106px;min-width:0;position:relative;padding:0 3px;transition:transform .2s cubic-bezier(.2,.78,.26,1)}
+.pills span{display:flex;height:44px;align-items:center;justify-content:center;border:1px solid #ffffff58;border-radius:60px;white-space:nowrap;font-size:clamp(12px,3.5vw,16px);font-weight:550;background:linear-gradient(155deg,#ffffff36,#8881 46%,#fff2),#202124b0;box-shadow:inset 1px 1px 2px #fffa,inset -1px -1px 3px #ffffff54,0 6px 14px #0003;animation:wiggle .31s ease-in-out infinite alternate;pointer-events:none}
+.light .pills span{background:linear-gradient(155deg,#fff,#ddd8 58%,#fff9);border-color:#aaa7}
+.pills button:nth-child(even) span{animation-delay:-.31s}
+.pills button:nth-child(3n) span{animation-duration:.27s}
+@keyframes wiggle{from{transform:rotate(-2.1deg)}to{transform:rotate(2.1deg)}}
+.pills button.dragging{transition:none;z-index:4}
+.pills button.dragging span{animation:none;box-shadow:inset 0 1px 3px #fff,0 8px 20px #0005}
+.pills svg{display:block}
+body.editing footer{opacity:0;pointer-events:none}
+body.editing #toast{z-index:11;bottom:55%}
+#hiddenRow:empty{display:none}
+@media(max-height:520px){#shelf{bottom:7px}#divider{margin-block:12px}#done{top:4px}}
+dialog:has(.stopActions){width:min(88%,390px)}
+dialog:has(.stopActions) h2{text-align:center;font-size:19px;line-height:1.4;margin-top:6px}
+dialog:has(.stopActions) #close{display:none}
+.stopMessage{text-align:center;margin:10px 0 22px}
+.stopActions{display:flex;border-top:1px solid var(--line);margin:0 -22px -22px}
+dialog .stopActions button:not(#close,#sound){justify-content:center;flex:1;min-height:56px;border:0;font-weight:600}
+dialog .stopActions button:last-child:not(#close,#sound){color:#ff7067;border-left:1px solid var(--line)}
+.light dialog .stopActions button:last-child:not(#close,#sound){color:#b82420}
+#editor:not([data-bar=glass]) .pills span{background:none;border:0;box-shadow:none;position:relative}
+#editor[data-bar=capsule] .pills span{background:var(--fg);color:var(--bg)}
+#editor[data-bar=icons] .pills span{width:44px;margin:auto;background:var(--tile);border:1px solid var(--line)}
+#editor:is([data-bar=line],[data-bar=minimal]) .pills span:after{content:'';position:absolute;bottom:2px;width:56%;height:2px;background:currentColor;border-radius:3px}
+#editor[data-bar=minimal] .pills span:after{width:4px;height:4px}
+#editor .pills button.airborne{z-index:6;transition:none;pointer-events:auto}
+#editor .airborne span{animation:none}
+.spark{position:absolute;pointer-events:none;background:var(--fg);border-radius:50%}
+#editor[data-bar=line] .spark{border-radius:1px;height:2px!important}
+@media(prefers-reduced-motion:reduce){#editor,#editor .pills span{animation:none}}

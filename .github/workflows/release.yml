@@ -1,0 +1,60 @@
+name: Publish signed Android release
+on:
+  push:
+    branches: [main]
+    paths: ['Fuxi-time.apk']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: android-release
+jobs:
+  verify:
+    if: github.repository == 'ofg3717-beep/Fuxi-time-Android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      digest: ${{ steps.check.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - id: check
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk=Fuxi-time.apk
+          "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/cert"
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 3033ebe8837ef80078fe72920402eeab0d5b957b53cabbe2c5caeb0459eed714' "$RUNNER_TEMP/cert"
+          "$tools/zipalign" -c 4 "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
+          grep "^package: name='cn.fuxi.study' " "$RUNNER_TEMP/badging"
+          version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" "$RUNNER_TEMP/badging")
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]
+          grep -F "android:versionName=\"$version\"" app/src/main/AndroidManifest.xml
+          digest=$(sha256sum "$apk" | cut -d' ' -f1)
+          grep -F "$digest" README.md
+          unzip -q "$apk" 'assets/*' -d "$RUNNER_TEMP/check"
+          diff -r app/src/main/assets "$RUNNER_TEMP/check/assets"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 3
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          set -euo pipefail
+          file="Fuxi-time-$VERSION.apk"
+          gh api "repos/$GH_REPO/contents/Fuxi-time.apk?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$file"
+          echo "$DIGEST  $file" | sha256sum -c -
+          gh release create "v$VERSION" "$file" --target "$GITHUB_SHA" --title "Fuxi time $VERSION" --notes "Android 手机和平板 · 请下载下方 APK。SHA-256 校验值为 $DIGEST"
+          gh release download "v$VERSION" --pattern "$file" --dir verify
+          cmp "$file" "verify/$file"
