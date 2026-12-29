@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/icon.svg" alt="Fuxi time 应用图标" width="88" height="88">
+
 # Fuxi time
 
 **让学习有节奏，让专注有记录。**
@@ -13,6 +15,20 @@
 [**下载 Android 安装包**](https://github.com/ofg3717-beep/Fuxi-time-Android/releases/download/v0.9/Fuxi-time-0.9.apk) · [版本发布](https://github.com/ofg3717-beep/Fuxi-time-Android/releases) · [问题反馈](https://github.com/ofg3717-beep/Fuxi-time-Android/issues)
 
 </div>
+
+## 界面展示
+
+<p align="center">
+  <img src="docs/screenshots/v0.9/tablet-clock.png" alt="平板横屏 · 翻页时钟" width="720">
+</p>
+<p align="center">平板横屏 · 翻页时钟</p>
+<p align="center">
+  <img src="docs/screenshots/v0.9/phone-pomodoro.png" alt="手机竖屏 · 番茄钟" width="240">
+  <img src="docs/screenshots/v0.9/phone-stopwatch.png" alt="手机竖屏 · 点阵秒表" width="240">
+</p>
+<p align="center">手机竖屏 · 番茄钟与点阵秒表</p>
+
+以上为 0.9 版本实际界面在浏览器模拟手机和平板尺寸时的截图，不含个人学习数据。
 
 ## 核心功能
 
