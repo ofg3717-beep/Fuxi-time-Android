@@ -1,0 +1,32 @@
+name: Verify unsigned 0.10.1
+on:
+  push:
+    branches: [build/0.10.1]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          FUXI_UNSIGNED=1 bash build.sh
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          "$B/aapt" dump badging build/*apk | grep "^package: name='cn.fuxi.study' versionCode='15' versionName='0.10.1'"
+          "$B/zipalign" -c 4 build/*apk
+          cp "$B/lib/apksigner.jar" build/
+          sha256sum build/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-signing
+          path: build/
+          retention-days: 1
+      - run: |
+          node tests/weather-unit.js
+          pip install playwright
+          export CHROME=$(which google-chrome)
+          python tests/weather.py

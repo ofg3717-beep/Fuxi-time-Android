@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     p.locator('#close').tap()
     p.wait_for_timeout(300)
     p.get_by_role('button',name='检查更新').tap()
-    assert "当前版本 0.10" in p.inner_text("article")
+    assert "当前版本 0.10.1" in p.inner_text("article")
     ev("Mobile.checkRelease=id=>weatherNativeResult(id,null,'连接 GitHub 更新服务超时')")
     p.locator('#checkNow').tap()
     assert '超时' in p.inner_text('#releaseStatus') and 'v0.9' in p.inner_text('#releaseStatus')

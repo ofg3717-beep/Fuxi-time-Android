@@ -33,8 +33,8 @@ cd "$work"
 python3 -c 'import zipfile;zipfile.ZipFile("base.apk","a").write("classes.dex")'
 "$B/zipalign" -f 4 base.apk aligned.apk
 if [ "${FUXI_UNSIGNED:-0}" = 1 ]; then
- cp aligned.apk "$D/Fuxi-time-0.10-unsigned.apk"
+ cp aligned.apk "$D/Fuxi-time-0.10.1-unsigned.apk"
  exit 0
 fi
-"$B/apksigner" sign --ks "$K" --ks-pass "file:$P" --out "$D/Fuxi-time-0.10.apk" aligned.apk
-"$B/apksigner" verify --verbose "$D/Fuxi-time-0.10.apk"
+"$B/apksigner" sign --ks "$K" --ks-pass "file:$P" --out "$D/Fuxi-time-0.10.1.apk" aligned.apk
+"$B/apksigner" verify --verbose "$D/Fuxi-time-0.10.1.apk"
