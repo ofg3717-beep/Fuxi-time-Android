@@ -72,3 +72,7 @@
 Linux、Bash、JDK 21、Python 3、Android SDK Platform 35 和 Build Tools 35.0.0。将 ANDROID_HOME 指向 SDK 后在项目根目录运行 ./build.sh。输出 build/Fuxi-time-0.10.apk。默认在本机用户目录创建独立的测试密钥和随机口令文件。发布构建需在仓库外保管签名材料，使用 FUXI_KEY 和 FUXI_PASS_FILE 指定密钥与口令文件路径。自行构建的 APK 与其他设备签名不同，无法互相覆盖安装。
 
 请勿上传签名文件、口令、个人备份或学习记录。项目尚未指定开源许可证。
+
+## 开发记录
+
+[横屏沉浸显示与兼容性测试](docs/immersive.md)（主分支源码，尚未包含在上方 0.10 正式安装包中）。

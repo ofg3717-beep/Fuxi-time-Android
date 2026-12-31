@@ -1,6 +1,7 @@
 package cn.fuxi.study;
 import android.app.*;
 import android.content.*;
+import android.content.res.Configuration;
 import android.os.*;
 import android.view.*;
 import android.webkit.*;
@@ -35,14 +36,21 @@ public class Main extends Activity {
  }
  public void onCreate(Bundle b){
   super.onCreate(b);
-  getWindow().getDecorView().setSystemUiVisibility(0);getWindow().setStatusBarColor(0xff000000);getWindow().setNavigationBarColor(0xff000000);
+  getWindow().setStatusBarColor(0xff000000);getWindow().setNavigationBarColor(0xff000000);
   web=new WebView(this);network=new Network(this);
   android.widget.FrameLayout root=new android.widget.FrameLayout(this);
   root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
   if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
-  root.setBackgroundColor(android.graphics.Color.BLACK);if(Build.VERSION.SDK_INT>=30) root.setOnApplyWindowInsetsListener((v,i)->{
-    android.graphics.Insets p=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
-    v.setPadding(p.left,p.top,p.right,p.bottom);return WindowInsets.CONSUMED;});
+  root.setBackgroundColor(android.graphics.Color.BLACK);
+  if(Build.VERSION.SDK_INT>=30) root.setOnApplyWindowInsetsListener((v,i)->{
+   // Transient bars overlay the dial. Keep the keyboard and window caption usable.
+   boolean wide=landscape();
+   int bars=wide ? WindowInsets.Type.captionBar() : WindowInsets.Type.systemBars();
+   android.graphics.Insets p=i.getInsets(bars|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+   int side=Math.max(p.left,p.right);
+   v.setPadding(wide?side:p.left,p.top,wide?side:p.right,p.bottom);
+   return WindowInsets.CONSUMED;
+  });
   // Composite over the WebView without overriding system or automatic brightness.
   shade=new View(this);
   shade.setBackgroundColor(android.graphics.Color.BLACK);
@@ -51,6 +59,7 @@ public class Main extends Activity {
   shade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
   root.addView(shade,new android.widget.FrameLayout.LayoutParams(-1,-1));
   setContentView(root);
+  syncSystemBars();
   getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("active","进行中的计时",NotificationManager.IMPORTANCE_LOW));
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowContentAccess(false);s.setAllowFileAccess(false);s.setBlockNetworkLoads(true);
   web.setBackgroundColor(android.graphics.Color.BLACK);
@@ -70,7 +79,41 @@ public class Main extends Activity {
   web.addJavascriptInterface(new Bridge(),"Mobile");
   web.loadUrl("file:///android_asset/index.html");
  }
- public void onResume(){super.onResume();if(web!=null) web.evaluateJavascript("if(typeof WeatherEffects!=='undefined')WeatherEffects.suspend(false);window.refreshApp && refreshApp(); window.weatherResume && window.weatherResume()",null);}
+ private boolean landscape(){
+  return getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
+ }
+ private void syncSystemBars(){
+  Window window=getWindow();
+  View decor=window.getDecorView();
+  boolean wide=landscape();
+  if(Build.VERSION.SDK_INT>=30){
+   WindowInsetsController controller=window.getInsetsController();
+   if(controller==null)return; // Reapply when the window gains focus.
+   int bars=WindowInsets.Type.statusBars()|WindowInsets.Type.navigationBars();
+   if(wide){
+    controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    controller.hide(bars);
+   }else{
+    controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_BARS_BY_SWIPE);
+    controller.show(bars);
+   }
+  }else{
+   decor.setSystemUiVisibility(wide ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+     | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+     | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+     | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : View.SYSTEM_UI_FLAG_VISIBLE);
+  }
+  decor.requestApplyInsets();
+ }
+ @Override public void onConfigurationChanged(Configuration config){
+  super.onConfigurationChanged(config);
+  syncSystemBars();
+ }
+ @Override public void onWindowFocusChanged(boolean focused){
+  super.onWindowFocusChanged(focused);
+  if(focused)syncSystemBars();
+ }
+ public void onResume(){super.onResume();syncSystemBars();if(web!=null) web.evaluateJavascript("if(typeof WeatherEffects!=='undefined')WeatherEffects.suspend(false);window.refreshApp && refreshApp(); window.weatherResume && window.weatherResume()",null);}
  public void onPause(){if(web!=null)web.evaluateJavascript("window.weatherPause && window.weatherPause(); if(typeof WeatherEffects!=='undefined')WeatherEffects.suspend(true)",null);super.onPause();}
  public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==Network.LOCATION_PERMISSION){network.permissionResult(g);return;}if(g.length>0&&g[0]==0)web.evaluateJavascript("refreshApp()",null);}
  public void onBackPressed(){web.evaluateJavascript("if(document.querySelector('dialog[open]'))backPanel();else if(editing)leaveEditor();else Mobile.home()",null);}
