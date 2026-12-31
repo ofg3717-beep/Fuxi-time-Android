@@ -30,6 +30,8 @@ jobs:
           arch: x86_64
           script: |
             adb install build/Fuxi-time-0.10.apk
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard
             adb shell settings put secure immersive_mode_confirmations confirmed
             adb shell am instrument -w cn.fuxi.study/.RotationProbe | tee rotation.log
             adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp|ImmersiveModeConfirmation"

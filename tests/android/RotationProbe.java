@@ -7,15 +7,20 @@ import android.os.*;
 import android.view.*;
 
 public class RotationProbe extends Instrumentation {
+ private volatile Main current;
+ @Override public void callActivityOnResume(Activity activity){
+  super.callActivityOnResume(activity);
+  if(activity instanceof Main)current=(Main)activity;
+ }
  public void onCreate(Bundle args){super.onCreate(args);start();}
  public void onStart(){
   Bundle result=new Bundle();
   try{
    Intent launch=new Intent(getTargetContext(),Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-   Main main=(Main)startActivitySync(launch);
+   startActivitySync(launch);
    for(int rotation:new int[]{0,1,3,0}){
     if(!getUiAutomation().setRotation(rotation))throw new AssertionError("rotation failed");
-    check(main,rotation!=0);
+    check(rotation!=0);
     if(rotation==1){
      try(java.io.InputStream stream=new ParcelFileDescriptor.AutoCloseInputStream(
          getUiAutomation().executeShellCommand("am start -W -a android.settings.SETTINGS"))){
@@ -24,15 +29,11 @@ public class RotationProbe extends Instrumentation {
      boolean[] focused={true};
      for(int n=0;n<30 && focused[0];n++){
       SystemClock.sleep(300);
-      runOnMainSync(()->focused[0]=main.hasWindowFocus());
+      runOnMainSync(()->focused[0]=current.hasWindowFocus());
      }
      if(focused[0])throw new AssertionError("settings not opened");
-     // Bring the same Activity back even if Settings has a nested landing page.
-     try(java.io.InputStream stream=new ParcelFileDescriptor.AutoCloseInputStream(
-         getUiAutomation().executeShellCommand("am start -W --activity-clear-top --activity-single-top -n cn.fuxi.study/.Main"))){
-      while(stream.read()!=-1){}
-     }
-     check(main,true);
+     sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+     check(true);
     }
    }
    result.putString("rotation","PASS");
@@ -42,15 +43,16 @@ public class RotationProbe extends Instrumentation {
    finish(Activity.RESULT_CANCELED,result);
   }
  }
- void check(Main main,boolean wide){
+ void check(boolean wide){
   SystemClock.sleep(1600);
   String[] report={""};
   boolean[] ok={false};
   for(int attempt=0;attempt<20;attempt++){
    runOnMainSync(()->{
+    Main main=current;
     View decor=main.getWindow().getDecorView();
     WindowInsets i=decor.getRootWindowInsets();
-    if(i==null)return;
+    if(i==null){report[0]="detached, destroyed="+main.isDestroyed();return;}
     boolean orientation=main.getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
     boolean bars;
     if(Build.VERSION.SDK_INT>=30){
