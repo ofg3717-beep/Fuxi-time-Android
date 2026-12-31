@@ -32,7 +32,7 @@ public class RotationProbe extends Instrumentation {
       runOnMainSync(()->focused[0]=current.hasWindowFocus());
      }
      if(focused[0])throw new AssertionError("settings not opened");
-     sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+     getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
      check(true);
     }
    }
