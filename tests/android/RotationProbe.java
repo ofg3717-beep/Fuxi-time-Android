@@ -17,9 +17,16 @@ public class RotationProbe extends Instrumentation {
     if(!getUiAutomation().setRotation(rotation))throw new AssertionError("rotation failed");
     check(main,rotation!=0);
     if(rotation==1){
-     main.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
-     SystemClock.sleep(1800);
-     if(main.hasWindowFocus())throw new AssertionError("settings not opened");
+     try(java.io.InputStream stream=new ParcelFileDescriptor.AutoCloseInputStream(
+         getUiAutomation().executeShellCommand("am start -W -a android.settings.SETTINGS"))){
+      while(stream.read()!=-1){}
+     }
+     boolean[] focused={true};
+     for(int n=0;n<30 && focused[0];n++){
+      SystemClock.sleep(300);
+      runOnMainSync(()->focused[0]=main.hasWindowFocus());
+     }
+     if(focused[0])throw new AssertionError("settings not opened");
      getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
      check(main,true);
     }
