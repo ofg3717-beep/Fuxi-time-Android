@@ -1,6 +1,6 @@
 # 横屏沉浸显示开发记录
 
-2026-12-31 · 基于公开版 0.10（4a26f45），尚未发布新版。仓库根目录 APK 和 README 中的稳定版下载仍是原版 0.10。
+2026-12-31 · 基于公开版 0.10（4a26f45），正式版 0.10.1（versionCode 15）沿用 cn.fuxi.study 包名和原签名证书。
 
 ## 窗口与布局
 
@@ -13,6 +13,8 @@
 - 沿用 build.sh 的平台 SDK 构建方式，无新增依赖。未改动表盘、导航、动画或计时逻辑。
 
 ## 验证记录
+
+[0.10.1 正式包构建与更新检查](https://github.com/ofg3717-beep/Fuxi-time-Android/actions/runs/52873627863)通过。版本比较已覆盖 0.10、0.10.1、0.10.2。离线签名后验证 APK v2、v3 签名，证书指纹与 0.10 一致，签名前后 19 个文件内容相同。
 
 [测试包与界面回归](https://github.com/ofg3717-beep/Fuxi-time-Android/actions/runs/52871740950)通过。测试包仅在构建时改用 cn.fuxi.study.preview 和独立签名，与正式版分开存储数据。安装包内 assets 与 0.10 一致。
 
@@ -28,7 +30,7 @@
 cp tests/android/RotationProbe.java app/src/main/java/cn/fuxi/timer/
 sed -i 's@</manifest>@<instrumentation android:name=".RotationProbe" android:targetPackage="cn.fuxi.study"/></manifest>@' app/src/main/AndroidManifest.xml
 bash build.sh
-adb install build/Fuxi-time-0.10.apk
+adb install build/Fuxi-time-0.10.1.apk
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell settings put secure immersive_mode_confirmations confirmed

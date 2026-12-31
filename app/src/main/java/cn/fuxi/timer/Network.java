@@ -101,7 +101,7 @@ final class Network {
   HttpsURLConnection c=(HttpsURLConnection)new URL(url).openConnection();
   c.setConnectTimeout(timeout);c.setReadTimeout(timeout);c.setInstanceFollowRedirects(false);
   c.setUseCaches(false);
-  c.setRequestProperty("User-Agent","Fuxi-time/0.10");c.setRequestProperty("Accept",accept);
+  c.setRequestProperty("User-Agent","Fuxi-time/0.10.1");c.setRequestProperty("Accept",accept);
   Closeable cancel=c::disconnect;
   active.put(cancel,true);
   try{

@@ -2,18 +2,23 @@
 
 # Fuxi time
 
-**[下载 Android 安装包 · Fuxi time 0.10](https://github.com/ofg3717-beep/Fuxi-time-Android/releases/download/v0.10/Fuxi-time-0.10.apk)**
+**[下载 Android 安装包 · Fuxi time 0.10.1](https://github.com/ofg3717-beep/Fuxi-time-Android/releases/download/v0.10.1/Fuxi-time-0.10.1.apk)**
 
-手机和平板使用同一个 APK。**0.10 可覆盖安装 0.3 至 0.9，桌面名称为 Fuxi time。** 从 0.2 迁移时两个应用并存，请先保留旧版。 在旧版导出学习记录与模板，再在新版「更多 → 数据备份」合并。
+手机和平板使用同一个 APK。**0.10.1 可覆盖安装 0.3 至 0.10，桌面名称为 Fuxi time。** 从 0.2 迁移时两个应用并存，请先保留旧版。 在旧版导出学习记录与模板，再在新版「更多 → 数据备份」合并。
 
 <details><summary>安装包校验信息</summary>
 
-- 文件大小 103,649 字节
-- SHA-256 `aecef115d92b025e0e064bc55dc53d74f78f8f7ff34c671b4a4b310738034622`
+- 文件大小 107,938 字节
+- SHA-256 `185121f846ab29fafd7fd12ac4fb4a21251cbca4d00538a1652a212da77ebdc3`
 
 </details>
 
 适用于 Android 手机和平板的学习时钟。计时、学习记录和本地音频均可离线使用。联网功能默认关闭。最低 Android 8，建议使用较新的 Android System WebView（Chromium 110 或更高版本）。
+
+## 0.10.1 更新
+
+- 时钟、倒计时、番茄钟、秒表和考试模式横屏时自动隐藏系统状态栏与导航栏，竖屏恢复。应用底部的五项切换栏保持原样。
+- 从屏幕边缘轻扫可临时查看系统栏。返回应用时按当前方向恢复显示，横屏表盘按屏幕中线对齐。
 
 ## 0.10 更新
 
@@ -69,10 +74,10 @@
 
 ## 本地构建
 
-Linux、Bash、JDK 21、Python 3、Android SDK Platform 35 和 Build Tools 35.0.0。将 ANDROID_HOME 指向 SDK 后在项目根目录运行 ./build.sh。输出 build/Fuxi-time-0.10.apk。默认在本机用户目录创建独立的测试密钥和随机口令文件。发布构建需在仓库外保管签名材料，使用 FUXI_KEY 和 FUXI_PASS_FILE 指定密钥与口令文件路径。自行构建的 APK 与其他设备签名不同，无法互相覆盖安装。
+Linux、Bash、JDK 21、Python 3、Android SDK Platform 35 和 Build Tools 35.0.0。将 ANDROID_HOME 指向 SDK 后在项目根目录运行 ./build.sh。输出 build/Fuxi-time-0.10.1.apk。默认在本机用户目录创建独立的测试密钥和随机口令文件。发布构建需在仓库外保管签名材料，使用 FUXI_KEY 和 FUXI_PASS_FILE 指定密钥与口令文件路径。自行构建的 APK 与其他设备签名不同，无法互相覆盖安装。
 
 请勿上传签名文件、口令、个人备份或学习记录。项目尚未指定开源许可证。
 
 ## 开发记录
 
-[横屏沉浸显示与兼容性测试](docs/immersive.md)（主分支源码，尚未包含在上方 0.10 正式安装包中）。
+[横屏沉浸显示与兼容性测试](docs/immersive.md)（0.10.1）。

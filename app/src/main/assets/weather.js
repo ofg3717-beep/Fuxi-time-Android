@@ -1,6 +1,6 @@
 'use strict'
 // Persist only supported preferences. All conditions come from the native forecast service.
-const appVersion='0.10'
+const appVersion='0.10.1'
 const Weather = (() => {
  const kinds={sun:'晴天',cloud:'多云',overcast:'阴天',rain:'下雨',storm:'雷雨',snow:'下雪',fog:'大雾',wind:'大风'}
  const defaults={online:false,mode:'off',fps:30,studyReduce:true,location:null,autoWeather:true,weatherMinutes:30,autoTime:true,timeMinutes:30,autoUpdate:true}
