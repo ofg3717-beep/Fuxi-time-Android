@@ -1,0 +1,34 @@
+name: Android rotation
+on:
+  push:
+    branches: [test/immersive-preview]
+    paths: ['tests/android/**', '.github/workflows/rotation.yml', '**/Main.java']
+permissions:
+  contents: read
+jobs:
+  rotate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29,35]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          cp tests/android/RotationProbe.java app/src/main/java/cn/fuxi/timer/
+          sed -i 's@</manifest>@<instrumentation android:name=".RotationProbe" android:targetPackage="cn.fuxi.study"/></manifest>@' app/src/main/AndroidManifest.xml
+          bash build.sh
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          script: |
+            adb install build/Fuxi-time-0.10.apk
+            adb shell am instrument -w cn.fuxi.study/.RotationProbe | tee rotation.log
+            grep -F 'rotation=PASS' rotation.log

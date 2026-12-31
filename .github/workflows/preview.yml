@@ -2,6 +2,7 @@ name: Immersive preview
 on:
   push:
     branches: [test/immersive-preview]
+    paths: ["**/Main.java", ".github/workflows/preview.yml", "tests/*.py"]
 permissions:
   contents: read
 jobs:

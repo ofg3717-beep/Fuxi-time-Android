@@ -1,0 +1,62 @@
+package cn.fuxi.study;
+
+import android.app.*;
+import android.content.*;
+import android.content.res.Configuration;
+import android.os.*;
+import android.view.*;
+
+public class RotationProbe extends Instrumentation {
+ public void onCreate(Bundle args){super.onCreate(args);start();}
+ public void onStart(){
+  Bundle result=new Bundle();
+  try{
+   Intent launch=new Intent(getTargetContext(),Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+   Main main=(Main)startActivitySync(launch);
+   for(int rotation:new int[]{0,1,3,0}){
+    if(!getUiAutomation().setRotation(rotation))throw new AssertionError("rotation failed");
+    check(main,rotation!=0);
+    if(rotation==1){
+     main.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
+     SystemClock.sleep(1800);
+     if(main.hasWindowFocus())throw new AssertionError("settings not opened");
+     getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+     check(main,true);
+    }
+   }
+   result.putString("rotation","PASS");
+   finish(Activity.RESULT_OK,result);
+  }catch(Throwable t){
+   result.putString("error",t.toString());
+   finish(Activity.RESULT_CANCELED,result);
+  }
+ }
+ void check(Main main,boolean wide){
+  SystemClock.sleep(1600);
+  String[] report={""};
+  boolean[] ok={false};
+  for(int attempt=0;attempt<20;attempt++){
+   runOnMainSync(()->{
+    View decor=main.getWindow().getDecorView();
+    WindowInsets i=decor.getRootWindowInsets();
+    if(i==null)return;
+    boolean orientation=main.getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
+    boolean bars;
+    if(Build.VERSION.SDK_INT>=30){
+     bars=i.isVisible(WindowInsets.Type.statusBars())==!wide &&
+          i.isVisible(WindowInsets.Type.navigationBars())==!wide;
+    }else{
+     int flags=View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
+     bars=(decor.getSystemUiVisibility()&flags)==(wide?flags:0);
+    }
+    boolean fills=main.web.getWidth()==decor.getWidth() && main.web.getHeight()==decor.getHeight();
+    ok[0]=main.hasWindowFocus() && orientation==wide && bars && (!wide||fills);
+    report[0]="wide="+wide+" orientation="+orientation+" bars="+bars+" focus="+main.hasWindowFocus()+
+      " web="+main.web.getWidth()+"x"+main.web.getHeight()+" decor="+decor.getWidth()+"x"+decor.getHeight();
+   });
+   if(ok[0])return;
+   SystemClock.sleep(350);
+  }
+  throw new AssertionError(report[0]);
+ }
+}
