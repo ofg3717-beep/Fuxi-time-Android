@@ -27,7 +27,11 @@ public class RotationProbe extends Instrumentation {
       runOnMainSync(()->focused[0]=main.hasWindowFocus());
      }
      if(focused[0])throw new AssertionError("settings not opened");
-     getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+     // Bring the same Activity back even if Settings has a nested landing page.
+     try(java.io.InputStream stream=new ParcelFileDescriptor.AutoCloseInputStream(
+         getUiAutomation().executeShellCommand("am start -W --activity-clear-top --activity-single-top -n cn.fuxi.study/.Main"))){
+      while(stream.read()!=-1){}
+     }
      check(main,true);
     }
    }
