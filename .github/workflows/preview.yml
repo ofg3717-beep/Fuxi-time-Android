@@ -1,0 +1,33 @@
+name: Immersive preview
+on:
+  push:
+    branches: [test/immersive-preview]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          cd app/src/main
+          sed -i 's/cn\.fuxi\.study/cn.fuxi.study.preview/g;s/android:label="Fuxi time"/android:label="Fuxi time 测试"/' AndroidManifest.xml
+          sed -i 's/^package cn\.fuxi\.study;/package cn.fuxi.study.preview;/' java/cn/fuxi/timer/*.java
+          cd ../../..
+          bash build.sh
+          mv build/Fuxi-time-0.10.apk build/Fuxi-time-immersive.apk
+          sha256sum build/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fuxi-immersive
+          path: build/Fuxi-time-immersive.apk
+      - run: |
+          pip install playwright
+          export CHROME=$(which google-chrome)
+          python tests/layout.py
+          python tests/navigation.py
+          python tests/tablet_menu.py
